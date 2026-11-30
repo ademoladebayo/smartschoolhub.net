@@ -2344,6 +2344,8 @@ function getResult(value) {
     })
 
     .then((data) => {
+      applyTranscriptHeaders(data.settings, session, term, studentIdSuffix);
+
       c = 1;
       if (data.result.length > 0) {
         data.result.forEach((result) => {
@@ -9175,3 +9177,27 @@ $(document).ready(function () {
     addNotificationStyles();
   }
 });
+
+// SET TRANSCRIPT COLUMN HEADERS FROM THE SCHOOL'S RESULT SETTINGS
+function applyTranscriptHeaders(settings, session, term, suffix = "") {
+  if (!settings) return;
+  [
+    "sn",
+    "first_test",
+    "second_test",
+    "note_ass",
+    "cbt",
+    "project",
+    "exam",
+    "total",
+    "grade",
+    "remark",
+  ].forEach((key) => {
+    const header = document.getElementById(
+      `${key}_header_${session}_${term}${suffix}`
+    );
+    if (header && settings[key] && settings[key].header) {
+      header.textContent = String(settings[key].header).toUpperCase();
+    }
+  });
+}

@@ -2214,6 +2214,8 @@ function getResult(value) {
         return 0;
       }
 
+      applyTranscriptHeaders(data.settings, session, term);
+
       c = 1;
       if (data.result.length > 0) {
         studentIdSuffix = `_000`; //`_${student.student_id}`;
@@ -4796,3 +4798,25 @@ $(document).ready(function () {
     addNotificationStyles();
   }
 });
+
+// SET TRANSCRIPT COLUMN HEADERS FROM THE SCHOOL'S RESULT SETTINGS
+function applyTranscriptHeaders(settings, session, term) {
+  if (!settings) return;
+  [
+    "sn",
+    "first_test",
+    "second_test",
+    "note_ass",
+    "cbt",
+    "project",
+    "exam",
+    "total",
+    "grade",
+    "remark",
+  ].forEach((key) => {
+    const header = document.getElementById(`${key}_header_${session}_${term}`);
+    if (header && settings[key] && settings[key].header) {
+      header.textContent = String(settings[key].header).toUpperCase();
+    }
+  });
+}
