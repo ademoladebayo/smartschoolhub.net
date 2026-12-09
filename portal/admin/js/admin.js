@@ -2552,24 +2552,19 @@ function getResult(value) {
                   : ``
               }
 
-              <td ${data.settings.sn.status} ${(document.getElementById(
-              `sn_header_${session}_${term}${studentIdSuffix}`
-            ).hidden =
-              data.settings.sn.status == "hidden"
-                ? true
-                : false)} style="font-size: 13px;font-family: Open Sans, sans-serif;font-weight: bold; padding: 0px; text-align:center;">
+              <td ${data.show_class_position === false ? "hidden" : ""} style="font-size: 13px;font-family: Open Sans, sans-serif;font-weight: bold; padding: 0px; text-align:center;">
               ${parseFloat(result.class_average).toFixed(0)}
               </td>
 
-              <td style="font-size: 13px;font-family: Open Sans, sans-serif;font-weight: bold; padding: 0px; text-align:center;">
+              <td ${data.show_class_position === false ? "hidden" : ""} style="font-size: 13px;font-family: Open Sans, sans-serif;font-weight: bold; padding: 0px; text-align:center;">
               ${result.class_lowest}
               </td>
 
-              <td style="font-size: 13px;font-family: Open Sans, sans-serif;font-weight: bold; padding: 0px; text-align:center;">
+              <td ${data.show_class_position === false ? "hidden" : ""} style="font-size: 13px;font-family: Open Sans, sans-serif;font-weight: bold; padding: 0px; text-align:center;">
               ${result.class_highest}
               </td>
 
-              <td style="font-size: 13px;font-family: Open Sans, sans-serif;font-weight: bold; padding: 0px; text-align:center;">
+              <td ${data.show_class_position === false ? "hidden" : ""} style="font-size: 13px;font-family: Open Sans, sans-serif;font-weight: bold; padding: 0px; text-align:center;">
               <b>${result.position}</b>
               </td>
 
@@ -9258,6 +9253,16 @@ function applyClassPositionSetting(data, idSuffix) {
   if (classPosition) {
     classPosition.parentElement.hidden = data.show_class_position === false;
   }
+
+  // POSITION, CLASS HIGHEST, CLASS LOWEST AND CLASS AVERAGE COLUMNS
+  ["class_average", "class_lowest", "class_highest", "position"].forEach(
+    (key) => {
+      const header = document.getElementById(key + "_header_" + idSuffix);
+      if (header) {
+        header.hidden = data.show_class_position === false;
+      }
+    }
+  );
 }
 
 // SAVE HEAD/PRINCIPAL COMMENT (ONE TIMER PER COMMENT BOX)
