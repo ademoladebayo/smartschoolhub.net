@@ -167,6 +167,9 @@ class Utils
             'PRIMARY_RESULT_FORMAT' => $result_format,
             'JUNIOR_SECONDARY_RESULT_FORMAT' => $result_format,
             'SENIOR_SECONDARY_RESULT_FORMAT' => $result_format,
+            'SHOW_TEACHER_COMMENT' => 'YES',
+            'SHOW_PRINCIPAL_COMMENT' => 'YES',
+            'SHOW_CLASS_POSITION' => 'YES',
         ];
 
         foreach ($settings as $key => $value) {
@@ -192,6 +195,13 @@ class Utils
     public static function getSettings($key)
     {
         return Settings::where('key', $key)->first()->value ?? null;
+    }
+
+    // A YES/NO SETTING; A MISSING KEY FALLS BACK TO $default
+    public static function isSettingEnabled($key, $default = 'YES')
+    {
+        $value = self::getSettings($key) ?? $default;
+        return strtoupper(trim($value)) === 'YES';
     }
 
     public static function getResultFormat($class_sector)

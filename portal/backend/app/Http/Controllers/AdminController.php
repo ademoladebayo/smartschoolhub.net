@@ -362,4 +362,10 @@ class AdminController extends Controller
         $AdminService = new AdminService();
         return $AdminService->getbroadSheet($request);
     }
+
+    public function uploadPrincipalComment(Request $request)
+    {
+        $AdminService = new AdminService();
+        return $AdminService->uploadPrincipalComment($request);
+    }
 }

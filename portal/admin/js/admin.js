@@ -2141,6 +2141,16 @@ function getTranscript() {
                                      </td>
                                  </tr>
 
+                                 <tr style="font-size: 13px;">
+                                     <td style="font-size: 13px;font-family: Open Sans, sans-serif;"
+                                         colspan="6">
+                                         <span style="font-weight: bold;">Head/Principal's
+                                             Comment :
+                                         </span>
+                                         <font color="black"><b id="principal_comment_${session}_${term}" oninput="uploadPrincipalCommentDebouncer(this, '${session}', '${term}', '${user_data.id}')" contenteditable="true"></b></font>
+                                     </td>
+                                 </tr>
+
                                  
 
                              </tbody>
@@ -2378,6 +2388,11 @@ function getResult(value) {
                 "" +
                 studentIdSuffix
             ).innerHTML = data.class_position;
+
+          applyClassPositionSetting(
+            data,
+            value.split("_")[1] + "_" + value.split("_")[2] + studentIdSuffix
+          );
 
             document.getElementById(
               "grade_position_" +
@@ -2637,6 +2652,11 @@ function getCommentsAndPsycho(value) {
           "" +
           studentIdSuffix
       ).innerHTML = "<b><i>" + data.teacher_comment + "</b></i>";
+
+      applyCommentSettings(
+        data,
+        value.split("_")[1] + "_" + value.split("_")[2] + studentIdSuffix
+      );
 
       // POPULATE RATINGS
       document.getElementById(
@@ -3191,6 +3211,18 @@ async function getStudentResult(studentId = null, countMessage = "") {
                                                 <font color="black"><b id="teacher_comment_${session}_${term}_${
           user_data.id
         }" oninput="uploadCommentAndRatingDebouncer('COMMENT',this.innerHTML,'')" contenteditable="true"></b></font>
+                                            </td>
+                                        </tr>
+
+                                        <tr style="font-size: 13px;">
+                                            <td style="font-size: 13px;font-family: Open Sans, sans-serif;"
+                                                colspan="6">
+                                                <span style="font-weight: bold;">Head/Principal's
+                                                    Comment :
+                                                </span>
+                                                <font color="black"><b id="principal_comment_${session}_${term}_${
+          user_data.id
+        }" oninput="uploadPrincipalCommentDebouncer(this, '${session}', '${term}', '${user_data.id}')" contenteditable="true"></b></font>
                                             </td>
                                         </tr>
 
@@ -9200,4 +9232,77 @@ function applyTranscriptHeaders(settings, session, term, suffix = "") {
       header.textContent = String(settings[key].header).toUpperCase();
     }
   });
+}
+
+// SHOW/HIDE TRANSCRIPT COMMENTS AND CLASS POSITION FROM SCHOOL SETTINGS
+function applyCommentSettings(data, idSuffix) {
+  const teacherComment = document.getElementById("teacher_comment_" + idSuffix);
+  if (teacherComment) {
+    teacherComment.closest("tr").hidden = data.show_teacher_comment === false;
+  }
+
+  const principalComment = document.getElementById(
+    "principal_comment_" + idSuffix
+  );
+  if (principalComment) {
+    const text = document.createElement("i");
+    text.textContent = data.principal_comment || "";
+    principalComment.replaceChildren(text);
+    principalComment.closest("tr").hidden =
+      data.show_principal_comment === false;
+  }
+}
+
+function applyClassPositionSetting(data, idSuffix) {
+  const classPosition = document.getElementById("class_position_" + idSuffix);
+  if (classPosition) {
+    classPosition.parentElement.hidden = data.show_class_position === false;
+  }
+}
+
+// SAVE HEAD/PRINCIPAL COMMENT (ONE TIMER PER COMMENT BOX)
+const principalCommentTimers = {};
+function uploadPrincipalCommentDebouncer(element, session, term, studentId) {
+  clearTimeout(principalCommentTimers[element.id]);
+  principalCommentTimers[element.id] = setTimeout(() => {
+    uploadPrincipalComment(element.innerText.trim(), session, term, studentId);
+  }, 2000);
+}
+
+function uploadPrincipalComment(value, session, term, studentId) {
+  document.getElementById("result_upload_style").innerHTML = `
+    [contenteditable] {
+      outline-color: #fc8c03;
+    }`;
+
+  fetch(ip + "/api/admin/upload-principal-comment", {
+    method: "POST",
+    headers: {
+      Accept: "application/json",
+      school: localStorage["school"],
+      "Content-type": "application/json",
+      Authorization: "Bearer " + localStorage["token"],
+    },
+    body: JSON.stringify({
+      student_id: studentId,
+      session: session,
+      term: term,
+      value: value,
+    }),
+  })
+    .then(function (res) {
+      if (res.status == 401) {
+        openAuthenticationModal();
+      }
+      return res.json();
+    })
+    .then((data) => {
+      if (data.success) {
+        document.getElementById("result_upload_style").innerHTML = `
+          [contenteditable] {
+            outline-color: #105c05;
+          }`;
+      }
+    })
+    .catch((err) => console.log(err));
 }

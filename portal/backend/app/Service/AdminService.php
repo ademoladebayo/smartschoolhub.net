@@ -800,6 +800,19 @@ class AdminService
     }
 
 
+    public function uploadPrincipalComment(Request $request)
+    {
+        $comment = $request->value == null ? '' : trim(strip_tags($request->value));
+
+        StudentResultCommentModel::where([
+            'student_id' => $request->student_id,
+            'session' => $request->session,
+            'term' => $request->term
+        ])->update(['principal_comment' => mb_substr($comment, 0, 255)]);
+
+        return response()->json(['success' => true, 'message' => 'Principal comment updated']);
+    }
+
     public static function updateStudentPosition($student_id, $position, $session, $term)
     {
         // Check if column doesn't exist before adding it

@@ -222,6 +222,10 @@ Route::middleware([SwitchDatabaseConnection::class])->group(function () {
                 Route::get('admin/broadsheet', 'AdminController@getbroadSheet', function () {
                 })->middleware(Cors::class);
 
+                // ADMIN {PRINCIPAL COMMENT}
+                Route::post('admin/upload-principal-comment', 'AdminController@uploadPrincipalComment', function () {
+                })->middleware(Cors::class);
+
 
                 // =============================================================================
                 //               END OF ADMIN ROUTE

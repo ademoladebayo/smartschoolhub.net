@@ -1337,6 +1337,16 @@ function getTranscript() {
                                             </td>
                                         </tr>
 
+                                        <tr style="font-size: 13px;">
+                                            <td style="font-size: 13px;font-family: Open Sans, sans-serif;"
+                                                colspan="6">
+                                                <span style="font-weight: bold;">Head/Principal's
+                                                    Comment :
+                                                </span>
+                                                <font color="black"><b id="principal_comment_${session}_${term}"></b></font>
+                                            </td>
+                                        </tr>
+
                                         
 
                                     </tbody>
@@ -1536,6 +1546,11 @@ function getResult(value) {
             "class_position_" + value.split("_")[1] + "_" + value.split("_")[2]
           ).innerHTML = data.class_position;
 
+          applyClassPositionSetting(
+            data,
+            value.split("_")[1] + "_" + value.split("_")[2]
+          );
+
           document.getElementById(
             "grade_position_" + value.split("_")[1] + "_" + value.split("_")[2]
           ).innerHTML = data.grade_position;
@@ -1723,6 +1738,11 @@ function getCommentsAndPsycho(value) {
       document.getElementById(
         "teacher_comment_" + value.split("_")[1] + "_" + value.split("_")[2]
       ).innerHTML = "<b><i>" + data.teacher_comment + "</b></i>";
+
+      applyCommentSettings(
+        data,
+        value.split("_")[1] + "_" + value.split("_")[2]
+      );
 
       // POPULATE RATINGS
       document.getElementById(
@@ -5739,4 +5759,30 @@ function applyTranscriptHeaders(settings, session, term) {
       header.textContent = String(settings[key].header).toUpperCase();
     }
   });
+}
+
+// SHOW/HIDE TRANSCRIPT COMMENTS AND CLASS POSITION FROM SCHOOL SETTINGS
+function applyCommentSettings(data, idSuffix) {
+  const teacherComment = document.getElementById("teacher_comment_" + idSuffix);
+  if (teacherComment) {
+    teacherComment.closest("tr").hidden = data.show_teacher_comment === false;
+  }
+
+  const principalComment = document.getElementById(
+    "principal_comment_" + idSuffix
+  );
+  if (principalComment) {
+    const text = document.createElement("i");
+    text.textContent = data.principal_comment || "";
+    principalComment.replaceChildren(text);
+    principalComment.closest("tr").hidden =
+      data.show_principal_comment === false;
+  }
+}
+
+function applyClassPositionSetting(data, idSuffix) {
+  const classPosition = document.getElementById("class_position_" + idSuffix);
+  if (classPosition) {
+    classPosition.parentElement.hidden = data.show_class_position === false;
+  }
 }

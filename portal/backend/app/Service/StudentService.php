@@ -655,18 +655,25 @@ class StudentService
         ])->first()->class_position ?? '-';
 
 
-        return response()->json(['success' => true, 'message' => 'Result fetch was successfull.', 'settings' => json_decode($result_settings), 'result' => $result, 'percentage' => number_format($percentage, 2) . '%', 'grade_position' => $grade_position, 'class_position' => $class_position, 'no_student' => $no_student]);
+        return response()->json(['success' => true, 'message' => 'Result fetch was successfull.', 'settings' => json_decode($result_settings), 'result' => $result, 'percentage' => number_format($percentage, 2) . '%', 'grade_position' => $grade_position, 'class_position' => $class_position, 'show_class_position' => Utils::isSettingEnabled('SHOW_CLASS_POSITION'), 'no_student' => $no_student]);
     }
 
     public function getCommentsAndPsycho(Request $request)
     {
-        $teacher_comment = StudentResultCommentModel::select('class_teacher_comment')->where("student_id", $request->student_id)->where("session", $request->session)->where("term", $request->term)->get();
+        $comment = StudentResultCommentModel::select('class_teacher_comment', 'principal_comment')->where("student_id", $request->student_id)->where("session", $request->session)->where("term", $request->term)->first();
         $student_rating = StudentResultRatingModel::where("student_id", $request->student_id)->where("session", $request->session)->where("term", $request->term)->get();
 
-        $teacher_comment = count($teacher_comment) != 0 ? $teacher_comment[0]->class_teacher_comment : '';
+        $teacher_comment = $comment->class_teacher_comment ?? '';
+        $principal_comment = $comment->principal_comment ?? '';
         $student_rating = count($student_rating) != 0 ? $student_rating[0] : '';
 
-        return response()->json(['teacher_comment' => $teacher_comment, 'student_rating' => $student_rating]);
+        return response()->json([
+            'teacher_comment' => $teacher_comment,
+            'principal_comment' => $principal_comment,
+            'show_teacher_comment' => Utils::isSettingEnabled('SHOW_TEACHER_COMMENT'),
+            'show_principal_comment' => Utils::isSettingEnabled('SHOW_PRINCIPAL_COMMENT'),
+            'student_rating' => $student_rating,
+        ]);
     }
 
     // ATTENDANCE
