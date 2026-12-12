@@ -22,6 +22,7 @@ use App\Repository\TeacherRepository;
 use App\Repository\SessionRepository;
 use App\Repository\GradeSettingsRepository;
 use App\Util\Utils;
+use App\Service\ResultSignatureService;
 use Faker\Guesser\Name;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -804,13 +805,23 @@ class AdminService
     {
         $comment = $request->value == null ? '' : trim(strip_tags($request->value));
 
+        // THE HEAD/PRINCIPAL'S SIGNATURE IS SAVED WITH THE COMMENT
+        $extras = ResultSignatureService::principalCommentExtras($request->header('school'));
+        if (isset($extras['error'])) {
+            return response()->json(['success' => false, 'message' => $extras['error']]);
+        }
+
         StudentResultCommentModel::where([
             'student_id' => $request->student_id,
             'session' => $request->session,
             'term' => $request->term
-        ])->update(['principal_comment' => mb_substr($comment, 0, 255)]);
+        ])->update(array_merge(['principal_comment' => mb_substr($comment, 0, 255)], $extras['data']));
 
-        return response()->json(['success' => true, 'message' => 'Principal comment updated']);
+        return response()->json([
+            'success' => true,
+            'message' => 'Principal comment updated',
+            'principal_signature' => $extras['data']['principal_signature'] ?? null,
+        ]);
     }
 
     public static function updateStudentPosition($student_id, $position, $session, $term)

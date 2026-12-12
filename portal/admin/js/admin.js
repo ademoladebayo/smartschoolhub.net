@@ -887,6 +887,13 @@ function getTeacherDetails() {
     document.getElementById("state").innerHTML;
 
   document.getElementById("qualification").value = json.qualification;
+
+  // SIGNATURE AND HEAD/PRINCIPAL
+  if (document.getElementById("is_principal")) {
+    document.getElementById("is_principal").checked =
+      Number(json.is_principal) === 1;
+    loadStaffSignature(json.id);
+  }
 }
 
 function editTeacher(json) {
@@ -2037,6 +2044,16 @@ function getTranscript() {
                                  </td>
 
                          </tr>
+
+                         <tr id="next_resumption_row_${session}_${term}" hidden>
+                             <td
+                                 style="width:60%; padding:3px; size: 5px; font-size: 13px;font-family: Open Sans, sans-serif;font-weight: bold;">
+                                 Next resumption date
+                             </td>
+                             <td id="next_resumption_date_${session}_${term}"
+                                 style="width:60%; padding:3px; size: 5px; font-size: 13px;font-family: Open Sans, sans-serif;font-weight: bold;">
+                                 </td>
+                         </tr>
                      </tbody>
                  </table>
              </div>
@@ -2137,7 +2154,8 @@ function getTranscript() {
                                          <span style="font-weight: bold;">Class Teacher's
                                              Comment :
                                          </span>
-                                         <font color="black"><b id="teacher_comment_${session}_${term}" oninput="uploadCommentAndRatingDebouncer('COMMENT',this.innerHTML,'')" contenteditable="true"></b></font>
+                                         <font color="black"><b id="teacher_comment_${session}_${term}"></b></font>
+                    <span id="teacher_signature_box_${session}_${term}" hidden style="float: right; font-weight: bold;">Signature : <img id="teacher_signature_${session}_${term}" alt="" style="width: 120px; height: 40px; object-fit: contain; object-position: left center; vertical-align: middle;" hidden><span id="teacher_signature_blank_${session}_${term}" style="display: inline-block; width: 120px; height: 40px; border-bottom: 1px solid #000; vertical-align: middle;"></span></span>
                                      </td>
                                  </tr>
 
@@ -2148,6 +2166,7 @@ function getTranscript() {
                                              Comment :
                                          </span>
                                          <font color="black"><b id="principal_comment_${session}_${term}" oninput="uploadPrincipalCommentDebouncer(this, '${session}', '${term}', '${user_data.id}')" contenteditable="true"></b></font>
+                    <span id="principal_signature_box_${session}_${term}" hidden style="float: right; font-weight: bold;">Signature : <img id="principal_signature_${session}_${term}" alt="" style="width: 120px; height: 40px; object-fit: contain; object-position: left center; vertical-align: middle;" hidden><span id="principal_signature_blank_${session}_${term}" style="display: inline-block; width: 120px; height: 40px; border-bottom: 1px solid #000; vertical-align: middle;"></span></span>
                                      </td>
                                  </tr>
 
@@ -3061,6 +3080,20 @@ async function getStudentResult(studentId = null, countMessage = "") {
                                         </td>
 
                                 </tr>
+
+                                <tr id="next_resumption_row_${session}_${term}_${
+          user_data.id
+        }" hidden>
+                                    <td
+                                        style="width:60%; padding:3px; size: 5px; font-size: 13px;font-family: Open Sans, sans-serif;font-weight: bold;">
+                                        Next resumption date
+                                    </td>
+                                    <td id="next_resumption_date_${session}_${term}_${
+          user_data.id
+        }"
+                                        style="width:60%; padding:3px; size: 5px; font-size: 13px;font-family: Open Sans, sans-serif;font-weight: bold;">
+                                        </td>
+                                </tr>
                             </tbody>
                         </table>
                     </div>
@@ -3205,7 +3238,14 @@ async function getStudentResult(studentId = null, countMessage = "") {
                                                 </span>
                                                 <font color="black"><b id="teacher_comment_${session}_${term}_${
           user_data.id
-        }" oninput="uploadCommentAndRatingDebouncer('COMMENT',this.innerHTML,'')" contenteditable="true"></b></font>
+        }"></b></font>
+                    <span id="teacher_signature_box_${session}_${term}_${
+          user_data.id
+        }" hidden style="float: right; font-weight: bold;">Signature : <img id="teacher_signature_${session}_${term}_${
+          user_data.id
+        }" alt="" style="width: 120px; height: 40px; object-fit: contain; object-position: left center; vertical-align: middle;" hidden><span id="teacher_signature_blank_${session}_${term}_${
+          user_data.id
+        }" style="display: inline-block; width: 120px; height: 40px; border-bottom: 1px solid #000; vertical-align: middle;"></span></span>
                                             </td>
                                         </tr>
 
@@ -3218,6 +3258,13 @@ async function getStudentResult(studentId = null, countMessage = "") {
                                                 <font color="black"><b id="principal_comment_${session}_${term}_${
           user_data.id
         }" oninput="uploadPrincipalCommentDebouncer(this, '${session}', '${term}', '${user_data.id}')" contenteditable="true"></b></font>
+                    <span id="principal_signature_box_${session}_${term}_${
+          user_data.id
+        }" hidden style="float: right; font-weight: bold;">Signature : <img id="principal_signature_${session}_${term}_${
+          user_data.id
+        }" alt="" style="width: 120px; height: 40px; object-fit: contain; object-position: left center; vertical-align: middle;" hidden><span id="principal_signature_blank_${session}_${term}_${
+          user_data.id
+        }" style="display: inline-block; width: 120px; height: 40px; border-bottom: 1px solid #000; vertical-align: middle;"></span></span>
                                             </td>
                                         </tr>
 
@@ -5975,6 +6022,7 @@ function registerSubject2() {
 function createSession() {
   var session = document.getElementById("session").value;
   var term = document.getElementById("term").value;
+  var next_resumption_date = document.getElementById("next_resumption_date").value;
 
   if (session != "" && term != "") {
     // PUSH TO API
@@ -5990,6 +6038,7 @@ function createSession() {
       body: JSON.stringify({
         session: session,
         term: term,
+        next_resumption_date: next_resumption_date,
       }),
     })
       .then(function (res) {
@@ -6050,6 +6099,7 @@ function getAllSessionForTable() {
               <td>${c}.</td>
               <td>${data[i].session}</td>
               <td>${data[i].term}</td>
+              <td>${formatResumptionDate(data[i].next_resumption_date) || "-"}</td>
               <td class="text-white"><span class="badge bg-danger"><b>PAST</b></span></td>
               <td>
               
@@ -6066,9 +6116,10 @@ function getAllSessionForTable() {
             <td>${c}.</td>
             <td>${data[i].session}</td>
             <td>${data[i].term}</td>
+              <td>${formatResumptionDate(data[i].next_resumption_date) || "-"}</td>
             <td class="text-white"><span class="badge bg-success"><b>CURRENT</b></span></td>
             <td>
-            <a  onmouseover="reloadEditFrame();localStorage.setItem('editSession','${data[i].id}~${data[i].session}~${data[i].term}')" class="btn btn-warning" data-bs-toggle="modal"
+            <a  onmouseover="reloadEditFrame();localStorage.setItem('editSession','${data[i].id}~${data[i].session}~${data[i].term}~${data[i].next_resumption_date || ""}')" class="btn btn-warning" data-bs-toggle="modal"
             data-bs-target="#editModal"><i class="fas fa-edit"></i> Edit</a>
                 
             </td>
@@ -6083,6 +6134,7 @@ function getAllSessionForTable() {
               <td>${c}.</td>
               <td>${data[i].session}</td>
               <td>${data[i].term}</td>
+              <td>${formatResumptionDate(data[i].next_resumption_date) || "-"}</td>
               <td class="text-white"><span class="badge bg-danger"><b>PAST</b></span></td>
               <td>
              
@@ -6097,9 +6149,10 @@ function getAllSessionForTable() {
             <td>${c}.</td>
             <td>${data[i].session}</td>
             <td>${data[i].term}</td>
+              <td>${formatResumptionDate(data[i].next_resumption_date) || "-"}</td>
             <td class="text-white"><span class="badge bg-success"><b>CURRENT</b></span></td>
             <td>
-            <a  onmouseover="reloadEditFrame();localStorage.setItem('editSession','${data[i].id}~${data[i].session}~${data[i].term}')" class="btn btn-warning" data-bs-toggle="modal"
+            <a  onmouseover="reloadEditFrame();localStorage.setItem('editSession','${data[i].id}~${data[i].session}~${data[i].term}~${data[i].next_resumption_date || ""}')" class="btn btn-warning" data-bs-toggle="modal"
             data-bs-target="#editModal"><i class="fas fa-edit"></i> Edit</a>
                 
             </td>
@@ -6128,14 +6181,18 @@ function editSessionDetails() {
   document.getElementById("term").innerHTML =
     localStorage["editSession"].split("~")[2] == ""
       ? document.getElementById("term").innerHTML
-      : `<option value="${localStorage[" editSession"].split("~")[2]}">${
+      : `<option value="${localStorage["editSession"].split("~")[2]}">${
           localStorage["editSession"].split("~")[2]
         }</option>` + document.getElementById("term").innerHTML;
+
+  document.getElementById("next_resumption_date").value =
+    localStorage["editSession"].split("~")[3] || "";
 }
 
 function updateSession() {
   var session = document.getElementById("session").value;
   var term = document.getElementById("term").value;
+  var next_resumption_date = document.getElementById("next_resumption_date").value;
 
   if (session != "" && term != "") {
     // PUSH TO API
@@ -6149,9 +6206,10 @@ function updateSession() {
         Authorization: "Bearer " + localStorage["token"],
       },
       body: JSON.stringify({
-        session_id: localStorage["editSession"][0],
+        session_id: localStorage["editSession"].split("~")[0],
         session: session,
         term: term,
+        next_resumption_date: next_resumption_date,
       }),
     })
       .then(function (res) {
@@ -9246,6 +9304,18 @@ function applyCommentSettings(data, idSuffix) {
     principalComment.closest("tr").hidden =
       data.show_principal_comment === false;
   }
+
+  // SIGNATURES
+  applySignature("teacher", data.teacher_signature, data.allow_result_signature === true, idSuffix);
+  applySignature("principal", data.principal_signature, data.allow_result_signature === true, idSuffix);
+
+  // NEXT RESUMPTION DATE
+  const resumptionRow = document.getElementById("next_resumption_row_" + idSuffix);
+  if (resumptionRow) {
+    resumptionRow.hidden = data.show_next_resumption_date !== true;
+    document.getElementById("next_resumption_date_" + idSuffix).textContent =
+      formatResumptionDate(data.next_resumption_date) || "-";
+  }
 }
 
 function applyClassPositionSetting(data, idSuffix) {
@@ -9270,11 +9340,17 @@ const principalCommentTimers = {};
 function uploadPrincipalCommentDebouncer(element, session, term, studentId) {
   clearTimeout(principalCommentTimers[element.id]);
   principalCommentTimers[element.id] = setTimeout(() => {
-    uploadPrincipalComment(element.innerText.trim(), session, term, studentId);
+    uploadPrincipalComment(
+      element.innerText.trim(),
+      session,
+      term,
+      studentId,
+      element.id.replace("principal_comment_", "")
+    );
   }, 2000);
 }
 
-function uploadPrincipalComment(value, session, term, studentId) {
+function uploadPrincipalComment(value, session, term, studentId, idSuffix) {
   document.getElementById("result_upload_style").innerHTML = `
     [contenteditable] {
       outline-color: #fc8c03;
@@ -9307,7 +9383,169 @@ function uploadPrincipalComment(value, session, term, studentId) {
           [contenteditable] {
             outline-color: #105c05;
           }`;
+
+        // SHOW THE SIGNATURE SAVED WITH THE COMMENT
+        const box = document.getElementById("principal_signature_box_" + idSuffix);
+        if (box && data.principal_signature) {
+          applySignature("principal", data.principal_signature, !box.hidden, idSuffix);
+        }
+      } else if (data.message) {
+        document.getElementById("result_upload_style").innerHTML = `
+          [contenteditable] {
+            outline-color: #dc3545;
+          }`;
+        errortoast("<b>" + data.message + "</b>");
       }
     })
     .catch((err) => console.log(err));
+}
+
+// STAFF SIGNATURE (EDIT STAFF PAGE)
+function showSignaturePreview(src) {
+  const img = document.getElementById("signaturePreview");
+  const empty = document.getElementById("signatureEmpty");
+  if (!img || !empty) return;
+  if (src) {
+    img.src = src;
+  } else {
+    img.removeAttribute("src");
+  }
+  img.hidden = !src;
+  empty.hidden = !!src;
+}
+
+function previewSignature(input) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => showSignaturePreview(e.target.result);
+  reader.readAsDataURL(file);
+}
+
+function loadStaffSignature(teacherId) {
+  fetch(ip + "/api/admin/staff-signature/" + encodeURIComponent(teacherId), {
+    method: "GET",
+    headers: {
+      Accept: "application/json",
+      school: localStorage["school"],
+      Authorization: "Bearer " + localStorage["token"],
+    },
+  })
+    .then((res) => res.json())
+    .then((data) => {
+      const valid =
+        typeof data.signature === "string" &&
+        data.signature.startsWith("data:image/");
+      showSignaturePreview(valid ? data.signature : null);
+    })
+    .catch((err) => console.log(err));
+}
+
+function uploadSignature() {
+  const input = document.getElementById("signatureUpload");
+  if (!input.files || input.files.length < 1) {
+    return warningtoast("<b>Please select a signature image.</b>");
+  }
+
+  const formData = new FormData();
+  formData.append("file", input.files[0]);
+  formData.append("teacher_id", JSON.parse(localStorage["editTeacher"]).id);
+
+  warningtoast("<b>Uploading ... Please wait</b>");
+  fetch(ip + "/api/admin/upload-signature", {
+    method: "POST",
+    headers: {
+      Accept: "application/json",
+      school: localStorage["school"],
+      Authorization: "Bearer " + localStorage["token"],
+    },
+    body: formData,
+  })
+    .then(function (res) {
+      if (res.status == 401) {
+        openAuthenticationModal();
+      }
+      return res.json();
+    })
+    .then((data) => {
+      toastr.remove();
+      if (data.success) {
+        successtoast("<b>" + data.message + "</b>");
+        showSignaturePreview(data.signature);
+        input.value = "";
+      } else {
+        errortoast("<b>" + data.message + "</b>");
+      }
+    })
+    .catch((err) => console.log(err));
+}
+
+function setPrincipal(checkbox) {
+  const editTeacher = JSON.parse(localStorage["editTeacher"]);
+
+  warningtoast("<b>Processing ... Please wait</b>");
+  fetch(ip + "/api/admin/set-principal", {
+    method: "POST",
+    headers: {
+      Accept: "application/json",
+      school: localStorage["school"],
+      "Content-type": "application/json",
+      Authorization: "Bearer " + localStorage["token"],
+    },
+    body: JSON.stringify({
+      teacher_id: editTeacher.id,
+      is_principal: checkbox.checked ? "YES" : "NO",
+    }),
+  })
+    .then(function (res) {
+      if (res.status == 401) {
+        openAuthenticationModal();
+      }
+      return res.json();
+    })
+    .then((data) => {
+      toastr.remove();
+      if (data.success) {
+        successtoast("<b>" + data.message + "</b>");
+        editTeacher.is_principal = checkbox.checked ? 1 : 0;
+        localStorage.setItem("editTeacher", JSON.stringify(editTeacher));
+        if (parent.getAllTeacherForTable) parent.getAllTeacherForTable();
+      } else {
+        checkbox.checked = !checkbox.checked;
+        errortoast("<b>" + data.message + "</b>");
+      }
+    })
+    .catch((err) => {
+      checkbox.checked = !checkbox.checked;
+      console.log(err);
+    });
+}
+
+// SHOW A SIGNATURE (data:image URI) NEXT TO A RESULT COMMENT
+function applySignature(kind, signature, allowed, idSuffix) {
+  const box = document.getElementById(kind + "_signature_box_" + idSuffix);
+  const img = document.getElementById(kind + "_signature_" + idSuffix);
+  const blank = document.getElementById(kind + "_signature_blank_" + idSuffix);
+  if (!box || !img || !blank) return;
+
+  box.hidden = !allowed;
+  const valid = typeof signature === "string" && signature.startsWith("data:image/");
+  if (valid) {
+    img.src = signature;
+  } else {
+    img.removeAttribute("src");
+  }
+  img.hidden = !valid;
+  blank.hidden = valid;
+}
+
+// "2026-09-14" -> "14 September, 2026"
+function formatResumptionDate(value) {
+  if (!value) return "";
+  const parts = String(value).substring(0, 10).split("-");
+  if (parts.length !== 3) return String(value);
+  const months = ["January", "February", "March", "April", "May", "June", "July",
+    "August", "September", "October", "November", "December"];
+  const month = months[Number(parts[1]) - 1];
+  return month ? `${Number(parts[2])} ${month}, ${parts[0]}` : String(value);
 }

@@ -170,6 +170,8 @@ class Utils
             'SHOW_TEACHER_COMMENT' => 'YES',
             'SHOW_PRINCIPAL_COMMENT' => 'YES',
             'SHOW_CLASS_POSITION' => 'YES',
+            'ALLOW_RESULT_SIGNATURE' => 'NO',
+            'SHOW_NEXT_RESUMPTION_DATE' => 'NO',
         ];
 
         foreach ($settings as $key => $value) {

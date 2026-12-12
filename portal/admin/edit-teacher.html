@@ -88,6 +88,30 @@
 
                                 </div>
 
+                                <!-- SIGNATURE AND HEAD/PRINCIPAL -->
+                                <div class="col-xl-4 col-lg-6 col-12 form-group">
+                                    <div class="container">
+                                        <h1><b>STAFF SIGNATURE</b></h1>
+                                        <p style="font-size: 12px; font-weight: normal;">PNG or JPG, 500KB max. Printed on results this staff member comments on.</p>
+
+                                        <div style="border: 1px solid #ccc; height: 90px; display: flex; align-items: center; justify-content: center; margin-bottom: 10px; background: #fff;">
+                                            <img id="signaturePreview" alt="No signature uploaded" style="max-height: 80px; max-width: 100%;" hidden>
+                                            <span id="signatureEmpty" style="font-size: 12px; font-weight: normal; color: #888;">No signature uploaded</span>
+                                        </div>
+
+                                        <input type="file" id="signatureUpload" accept=".png, .jpg, .jpeg" class="form-control" onchange="previewSignature(this)">
+
+                                        <h1><b><button onclick="uploadSignature()" class="btn-lg btn-primary" style="margin-top: 10px;"> UPLOAD SIGNATURE
+                                                </button></b>
+                                        </h1>
+
+                                        <div class="form-check" style="margin-top: 15px;">
+                                            <input class="form-check-input" type="checkbox" id="is_principal" onchange="setPrincipal(this)">
+                                            <label class="form-check-label" for="is_principal">This staff member is the Head/Principal</label>
+                                        </div>
+                                    </div>
+                                </div>
+
                                 <div class="row new-added-form">
                                     <div class="col-xl-3 col-lg-6 col-12 form-group">
                                         <label>Title *</label>

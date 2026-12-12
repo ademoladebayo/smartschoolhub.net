@@ -9,6 +9,7 @@ use App\Model\CommunicationModel;
 use App\Model\ControlPanelModel;
 use App\Repository\ClassRepository;
 use App\Service\AdminService;
+use App\Service\ResultSignatureService;
 use App\Repository\SubjectRepository;
 use App\Repository\TeacherRepository;
 use App\Repository\StudentRepository;
@@ -367,5 +368,20 @@ class AdminController extends Controller
     {
         $AdminService = new AdminService();
         return $AdminService->uploadPrincipalComment($request);
+    }
+
+    public function uploadSignature(Request $request)
+    {
+        return (new ResultSignatureService())->uploadSignature($request);
+    }
+
+    public function getSignature(Request $request, $teacher_id)
+    {
+        return (new ResultSignatureService())->getSignature($request, $teacher_id);
+    }
+
+    public function setPrincipal(Request $request)
+    {
+        return (new ResultSignatureService())->setPrincipal($request);
     }
 }

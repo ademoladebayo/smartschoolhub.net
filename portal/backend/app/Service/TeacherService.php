@@ -23,6 +23,7 @@ use App\Model\AssignmentSubmissionModel;
 use App\Model\UploadModel;
 use App\Repository\GradeSettingsRepository;
 use App\Repository\TeacherRepository;
+use App\Service\ResultSignatureService;
 use App\Repository\SubjectRepository;
 use App\Repository\StudentRepository;
 use App\Util\Utils;
@@ -437,8 +438,19 @@ class TeacherService
         $request->value = $request->value == null ? '' : strip_tags($request->value);
 
         if ($request->type == "COMMENT") {
-            StudentResultCommentModel::where('student_id', $request->student_id)->where("session", $request->session)->where("term", $request->term)->update(array('class_teacher_comment' => $request->value));
-            return response()->json(['success' => true, 'message' => 'Result updated']);
+            // SIGNATURE AND NEXT RESUMPTION DATE ARE SAVED WITH THE COMMENT
+            $extras = ResultSignatureService::teacherCommentExtras($request->header('school'), $request->teacher_id, $request->session, $request->term);
+            if (isset($extras['error'])) {
+                return response()->json(['success' => false, 'message' => $extras['error']]);
+            }
+
+            StudentResultCommentModel::where('student_id', $request->student_id)->where("session", $request->session)->where("term", $request->term)->update(array_merge(['class_teacher_comment' => $request->value], $extras['data']));
+            return response()->json([
+                'success' => true,
+                'message' => 'Result updated',
+                'teacher_signature' => $extras['data']['teacher_signature'] ?? null,
+                'next_resumption_date' => $extras['data']['next_resumption_date'] ?? null,
+            ]);
 
         } else if ($request->type == "ATTENDANCE") {
             $request->value = $request->value == '' ? '0' : $request->value;

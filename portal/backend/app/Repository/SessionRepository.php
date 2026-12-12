@@ -6,6 +6,7 @@ use App\Model\PortalSubscription;
 use App\Model\SessionModel;
 use App\Model\ControlPanelModel;
 use App\Service\AdminService;
+use App\Service\ResultSignatureService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
@@ -30,6 +31,7 @@ class SessionRepository
         $SessionModel->session = $request->session;
         $SessionModel->term = $request->term;
         $SessionModel->session_status = "CURRENT";
+        $SessionModel->next_resumption_date = $request->next_resumption_date ?: null;
         $SessionModel->save();
 
         // CREATE A SUBSCRIPTION ID FOR THIS SESSION-TERM
@@ -68,7 +70,11 @@ class SessionRepository
         $SessionModel = SessionModel::find($request->session_id);
         $SessionModel->session = $request->session;
         $SessionModel->term = $request->term;
+        $SessionModel->next_resumption_date = $request->next_resumption_date ?: null;
         $SessionModel->save();
+
+        // CURRENT-TERM RESULTS THAT ALREADY HAVE A TEACHER COMMENT GET THE DATE
+        ResultSignatureService::backfillResumptionDate($SessionModel);
 
         // CREATE A SUBSCRIPTION ID FOR THIS SESSION-TERM
         if (!PortalSubscription::where('subscription_id', 'LIKE', '%' . str_replace("/", "", $request->session) . '' . str_replace(" ", "", $request->term) . '%')->exists()) {

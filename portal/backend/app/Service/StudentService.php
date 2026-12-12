@@ -660,7 +660,7 @@ class StudentService
 
     public function getCommentsAndPsycho(Request $request)
     {
-        $comment = StudentResultCommentModel::select('class_teacher_comment', 'principal_comment')->where("student_id", $request->student_id)->where("session", $request->session)->where("term", $request->term)->first();
+        $comment = StudentResultCommentModel::where("student_id", $request->student_id)->where("session", $request->session)->where("term", $request->term)->first();
         $student_rating = StudentResultRatingModel::where("student_id", $request->student_id)->where("session", $request->session)->where("term", $request->term)->get();
 
         $teacher_comment = $comment->class_teacher_comment ?? '';
@@ -670,8 +670,13 @@ class StudentService
         return response()->json([
             'teacher_comment' => $teacher_comment,
             'principal_comment' => $principal_comment,
+            'teacher_signature' => $comment->teacher_signature ?? null,
+            'principal_signature' => $comment->principal_signature ?? null,
+            'next_resumption_date' => $comment->next_resumption_date ?? null,
             'show_teacher_comment' => Utils::isSettingEnabled('SHOW_TEACHER_COMMENT'),
             'show_principal_comment' => Utils::isSettingEnabled('SHOW_PRINCIPAL_COMMENT'),
+            'allow_result_signature' => Utils::isSettingEnabled('ALLOW_RESULT_SIGNATURE', 'NO'),
+            'show_next_resumption_date' => Utils::isSettingEnabled('SHOW_NEXT_RESUMPTION_DATE', 'NO'),
             'student_rating' => $student_rating,
         ]);
     }

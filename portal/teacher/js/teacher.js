@@ -1231,6 +1231,16 @@ function getTranscript() {
                                         </td>
 
                                 </tr>
+
+                                <tr id="next_resumption_row_${session}_${term}" hidden>
+                                    <td
+                                        style="width:60%; padding:3px; size: 5px; font-size: 13px;font-family: Open Sans, sans-serif;font-weight: bold;">
+                                        Next resumption date
+                                    </td>
+                                    <td id="next_resumption_date_${session}_${term}"
+                                        style="width:60%; padding:3px; size: 5px; font-size: 13px;font-family: Open Sans, sans-serif;font-weight: bold;">
+                                        </td>
+                                </tr>
                             </tbody>
                         </table>
                     </div>
@@ -1334,6 +1344,7 @@ function getTranscript() {
                                                     Comment :
                                                 </span>
                                                 <font color="black"><b id="teacher_comment_${session}_${term}" oninput="uploadCommentAndRatingDebouncer('COMMENT',this.innerHTML,'')" contenteditable="true"></b></font>
+                    <span id="teacher_signature_box_${session}_${term}" hidden style="float: right; font-weight: bold;">Signature : <img id="teacher_signature_${session}_${term}" alt="" style="width: 120px; height: 40px; object-fit: contain; object-position: left center; vertical-align: middle;" hidden><span id="teacher_signature_blank_${session}_${term}" style="display: inline-block; width: 120px; height: 40px; border-bottom: 1px solid #000; vertical-align: middle;"></span></span>
                                             </td>
                                         </tr>
 
@@ -1344,6 +1355,7 @@ function getTranscript() {
                                                     Comment :
                                                 </span>
                                                 <font color="black"><b id="principal_comment_${session}_${term}"></b></font>
+                    <span id="principal_signature_box_${session}_${term}" hidden style="float: right; font-weight: bold;">Signature : <img id="principal_signature_${session}_${term}" alt="" style="width: 120px; height: 40px; object-fit: contain; object-position: left center; vertical-align: middle;" hidden><span id="principal_signature_blank_${session}_${term}" style="display: inline-block; width: 120px; height: 40px; border-bottom: 1px solid #000; vertical-align: middle;"></span></span>
                                             </td>
                                         </tr>
 
@@ -1790,6 +1802,7 @@ function uploadCommentAndRating(type, value, rating_type) {
     },
     body: JSON.stringify({
       student_id: JSON.parse(localStorage["student_result"]).id,
+      teacher_id: JSON.parse(localStorage["user_data"]).data.id,
       type: type,
       value: value,
       rating_type: rating_type,
@@ -1814,6 +1827,30 @@ function uploadCommentAndRating(type, value, rating_type) {
         setTimeout(function () {
           // window.parent.location.reload();
         }, 1000);
+
+        // SHOW THE SIGNATURE AND DATE SAVED WITH THE COMMENT
+        if (type == "COMMENT") {
+          const idSuffix =
+            localStorage["current_session"] + "_" + localStorage["current_term"];
+          const box = document.getElementById("teacher_signature_box_" + idSuffix);
+          if (box && data.teacher_signature) {
+            applySignature("teacher", data.teacher_signature, !box.hidden, idSuffix);
+          }
+          const date = document.getElementById("next_resumption_date_" + idSuffix);
+          if (date && data.next_resumption_date) {
+            date.textContent = formatResumptionDate(data.next_resumption_date);
+          }
+        }
+      } else if (data.message) {
+        document.getElementById("result_upload_style").innerHTML = `
+          [contenteditable] {
+            outline-color: #dc3545;
+          }`;
+        if (typeof toastr !== "undefined") {
+          errortoast("<b>" + data.message + "</b>");
+        } else {
+          alert(data.message);
+        }
       }
     })
     .catch((err) => console.log(err));
@@ -5778,6 +5815,18 @@ function applyCommentSettings(data, idSuffix) {
     principalComment.closest("tr").hidden =
       data.show_principal_comment === false;
   }
+
+  // SIGNATURES
+  applySignature("teacher", data.teacher_signature, data.allow_result_signature === true, idSuffix);
+  applySignature("principal", data.principal_signature, data.allow_result_signature === true, idSuffix);
+
+  // NEXT RESUMPTION DATE
+  const resumptionRow = document.getElementById("next_resumption_row_" + idSuffix);
+  if (resumptionRow) {
+    resumptionRow.hidden = data.show_next_resumption_date !== true;
+    document.getElementById("next_resumption_date_" + idSuffix).textContent =
+      formatResumptionDate(data.next_resumption_date) || "-";
+  }
 }
 
 function applyClassPositionSetting(data, idSuffix) {
@@ -5795,4 +5844,33 @@ function applyClassPositionSetting(data, idSuffix) {
       }
     }
   );
+}
+
+// SHOW A SIGNATURE (data:image URI) NEXT TO A RESULT COMMENT
+function applySignature(kind, signature, allowed, idSuffix) {
+  const box = document.getElementById(kind + "_signature_box_" + idSuffix);
+  const img = document.getElementById(kind + "_signature_" + idSuffix);
+  const blank = document.getElementById(kind + "_signature_blank_" + idSuffix);
+  if (!box || !img || !blank) return;
+
+  box.hidden = !allowed;
+  const valid = typeof signature === "string" && signature.startsWith("data:image/");
+  if (valid) {
+    img.src = signature;
+  } else {
+    img.removeAttribute("src");
+  }
+  img.hidden = !valid;
+  blank.hidden = valid;
+}
+
+// "2026-09-14" -> "14 September, 2026"
+function formatResumptionDate(value) {
+  if (!value) return "";
+  const parts = String(value).substring(0, 10).split("-");
+  if (parts.length !== 3) return String(value);
+  const months = ["January", "February", "March", "April", "May", "June", "July",
+    "August", "September", "October", "November", "December"];
+  const month = months[Number(parts[1]) - 1];
+  return month ? `${Number(parts[2])} ${month}, ${parts[0]}` : String(value);
 }

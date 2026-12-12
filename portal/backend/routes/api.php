@@ -226,6 +226,16 @@ Route::middleware([SwitchDatabaseConnection::class])->group(function () {
                 Route::post('admin/upload-principal-comment', 'AdminController@uploadPrincipalComment', function () {
                 })->middleware(Cors::class);
 
+                // ADMIN {STAFF SIGNATURE / HEAD-PRINCIPAL}
+                Route::post('admin/upload-signature', 'AdminController@uploadSignature', function () {
+                })->middleware(Cors::class);
+
+                Route::get('admin/staff-signature/{teacher_id}', 'AdminController@getSignature', function () {
+                })->middleware(Cors::class);
+
+                Route::post('admin/set-principal', 'AdminController@setPrincipal', function () {
+                })->middleware(Cors::class);
+
 
                 // =============================================================================
                 //               END OF ADMIN ROUTE
