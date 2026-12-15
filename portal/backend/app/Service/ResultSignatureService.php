@@ -190,8 +190,8 @@ class ResultSignatureService
             return ['error' => self::MISSING_SIGNATURE];
         }
 
-        //$date = self::nextResumptionDate($session, $term);
-        $date = self::nextResumptionDate($session, "SECOND TERM");
+        $date = self::nextResumptionDate($session, $term);
+        //$date = self::nextResumptionDate($session, "SECOND TERM");
         if ($date) {
             $extras['next_resumption_date'] = $date;
         } else if (Utils::isSettingEnabled('SHOW_NEXT_RESUMPTION_DATE', 'NO')) {
